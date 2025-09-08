@@ -1,7 +1,8 @@
 <?php
+
 namespace App\Enums;
 
-enum ItemType:string 
+enum ItemType: string
 {
     case POTION = 'potion';
     case TREASURE = 'treasure';

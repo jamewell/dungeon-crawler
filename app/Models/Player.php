@@ -1,8 +1,9 @@
 <?php
+
 namespace App\Models;
 
-
-class Player extends Character {
+class Player extends Character
+{
     /**
      * @param array<Item> $inventory
      */
@@ -14,8 +15,8 @@ class Player extends Character {
         private array $inventory = [],
         private int $score = 0,
         private int $currentRoomId = 0,
-    )
-    {}
+    ) {
+    }
 
     public function heal(int $amount): void
     {
@@ -36,19 +37,22 @@ class Player extends Character {
             'attack' => $this->attack,
             'defence' => $this->defence,
             'score' => $this->score,
-            'inventory' => array_map(fn(Item $item) => $item->getName(), $this->inventory),
+            'inventory' => array_map(fn (Item $item) => $item->getName(), $this->inventory),
         ];
     }
 
-    public function getCurrentRoomId(): int {
+    public function getCurrentRoomId(): int
+    {
         return $this->currentRoomId;
     }
 
-    public function setCurrentRoomId(int $roomId): void {
+    public function setCurrentRoomId(int $roomId): void
+    {
         $this->currentRoomId = $roomId;
     }
 
-    public function getAttack(): int {
+    public function getAttack(): int
+    {
         return $this->attack;
     }
 }

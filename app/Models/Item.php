@@ -1,16 +1,18 @@
 <?php
+
 namespace App\Models;
 
 use App\Enums\ItemType;
 
-class Item {
+class Item
+{
     public function __construct(
         private string $name,
         private ItemType $type,
         private int $value,
         private int $effect = 0,
-    )
-    {}
+    ) {
+    }
 
     /**
      * @return array<string,mixed>
@@ -25,19 +27,23 @@ class Item {
         ];
     }
 
-    public function getName(): string {
+    public function getName(): string
+    {
         return $this->name;
     }
 
-    public function getValue(): int {
+    public function getValue(): int
+    {
         return $this->value;
     }
 
-    public function getEffect(): int {
+    public function getEffect(): int
+    {
         return $this->effect;
     }
 
-    public function getType(): string {
+    public function getType(): string
+    {
         return $this->type->value;
     }
 }

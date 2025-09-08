@@ -1,14 +1,15 @@
 <?php
+
 namespace App\Models;
 
-abstract class Character {
+abstract class Character
+{
     protected function __construct(
         protected int $health,
         protected int $attack,
         protected int $defence,
-    )
-    {
-        
+    ) {
+
     }
 
     public function takeDamage(int $damage): void

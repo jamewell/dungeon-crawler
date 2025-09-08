@@ -1,19 +1,21 @@
 <?php
+
 namespace App\Models;
 
-class Monster extends Character {
+class Monster extends Character
+{
     public function __construct(
         private string $name,
         protected int $health,
         protected int $attack,
         protected int $defence,
         private int $xpValue,
-    )
-    {
-        
+    ) {
+
     }
 
-    public function getStats(): array {
+    public function getStats(): array
+    {
         return [
             'name' => $this->name,
             'health' => $this->health,
@@ -23,11 +25,13 @@ class Monster extends Character {
         ];
     }
 
-    public function getAttack(): int {
+    public function getAttack(): int
+    {
         return $this->attack;
     }
 
-    public function getXpValue(): int {
+    public function getXpValue(): int
+    {
         return $this->xpValue;
     }
 }
