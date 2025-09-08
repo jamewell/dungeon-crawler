@@ -5,7 +5,7 @@ namespace App\Models;
 class Room
 {
     /**
-     * @param array<mixed> $exits
+     * @param array<string, int> $exits
      */
     public function __construct(
         private int $id,
@@ -84,5 +84,10 @@ class Room
     public function getExits(): array
     {
         return $this->exits;
+    }
+
+    public function addExit(string $direction, int $roomId): void
+    {
+        $this->exits[$direction] = $roomId;
     }
 }
