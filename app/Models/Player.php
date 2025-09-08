@@ -2,36 +2,24 @@
 namespace App\Models;
 
 
-class Player {
+class Player extends Character {
     /**
      * @param array<Item> $inventory
      */
     public function __construct(
-        private int $health = 100,
+        protected int $health = 100,
         private int $maxHealth = 100,
-        private int $attack = 10,
-        private int $defence = 5,
+        protected int $attack = 10,
+        protected int $defence = 5,
         private array $inventory = [],
         private int $score = 0,
         private int $currentRoomId = 0,
     )
-    {
-        
-    }
-
-    public function takeDamage(int $damage): void
-    {
-        $this->health -= max(0, $damage - $this->defence);
-    }
+    {}
 
     public function heal(int $amount): void
     {
         $this->health = min($this->maxHealth, $this->health + $amount);
-    }
-
-    public function isAlive(): bool
-    {
-        return $this->health > 0;
     }
 
     public function addToInventory(Item $item): void
@@ -40,9 +28,6 @@ class Player {
         $this->score += $item->getValue();
     }
 
-    /**
-     * @return array<string,mixed>
-     */
     public function getStats(): array
     {
         return [
