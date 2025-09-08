@@ -25,6 +25,11 @@ class Monster extends Character
         ];
     }
 
+    public function getName(): string
+    {
+        return $this->name;
+    }
+
     public function getAttack(): int
     {
         return $this->attack;

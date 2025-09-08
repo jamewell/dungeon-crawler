@@ -65,6 +65,11 @@ class Room
         $this->item = null;
     }
 
+    public function getDescription(): string
+    {
+        return $this->description;
+    }
+
     public function getMonster(): ?Monster
     {
         return $this->monster;

@@ -2,6 +2,8 @@
 
 namespace App\Models;
 
+use App\Enums\ItemType;
+
 class Player extends Character
 {
     /**
@@ -54,5 +56,15 @@ class Player extends Character
     public function getAttack(): int
     {
         return $this->attack;
+    }
+
+    public function increaseAttack(int $amount): void
+    {
+        $this->attack += $amount;
+    }
+
+    public function increaseDefence(int $amount): void
+    {
+        $this->defence += $amount;
     }
 }

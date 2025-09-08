@@ -42,8 +42,8 @@ class Item
         return $this->effect;
     }
 
-    public function getType(): string
+    public function getType(): ItemType
     {
-        return $this->type->value;
+        return $this->type;
     }
 }

@@ -16,9 +16,8 @@ class DungeonGenerator
     public function __construct(
         private array $rooms = [],
         private int $size = 10,
-    )
-    {
-        
+    ) {
+
     }
 
     /**
@@ -51,9 +50,9 @@ class DungeonGenerator
         for ($i = 0; $i < $this->size; $i++) {
             $description = $descriptions[array_rand($descriptions)];
             $this->rooms[$i] = new Room(
-                id: $i, 
-                description: $description, 
-                monster: null, 
+                id: $i,
+                description: $description,
+                monster: null,
                 item: null
             );
         }
@@ -71,7 +70,7 @@ class DungeonGenerator
         }
 
         $this->addRandomConnections();
-        
+
     }
 
     private function addRandomConnections(): void

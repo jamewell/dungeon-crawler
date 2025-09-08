@@ -2,7 +2,7 @@
 
 namespace App\Enums;
 
-enum MovementDirection:string
+enum MovementDirection: string
 {
     case NORTH = 'north';
     case SOUTH = 'south';
@@ -24,6 +24,6 @@ enum MovementDirection:string
      */
     public static function getDirections(): array
     {
-        return array_map(fn($case) => $case->value, self::cases());
+        return array_map(fn ($case) => $case->value, self::cases());
     }
 }
