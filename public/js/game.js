@@ -28,27 +28,86 @@ function updateGameState(state) {
             `;
             roomContent.appendChild(monsterDiv);
         }
+
+        if (state.room.hasItem) {
+            const itemDiv = document.createElement('div');
+            itemDiv.className = 'item-info';
+            itemDiv.innerHTML = `
+                <strong>Item:</strong> ${state.room.item.name}
+            `;
+            roomContent.appendChild(itemDiv);
+        }
+
+        if (state.room.isExit) {
+            const exitDiv = document.createElement('div');
+            exitDiv.className = 'exit-info';
+            exitDiv.innerHTML = '<strong>EXIT!</strong>';
+            roomContent.appendChild(exitDiv);
+        }
     }
 
-    if (state.room.hasItem) {
-        const itemDiv = document.createElement('div');
-        itemDiv.className = 'item-info';
-        itemDiv.innerHTML = `
-            <strong>Item:</strong> ${state.room.item.name}
-        `;
-        roomContent.appendChild(itemDiv);
-    }
+    const combatActions = document.createElement('combat-actions');
+    combatActions.style.display = state.inCombat ? 'flex' : 'none';
 
-    if (state.room.isExit) {
-        const exitDiv = document.createElement('div');
-        exitDiv.className = 'exit-info';
-        exitDiv.innerHTML = '<strong>EXIT!</strong>';
-        roomContent.appendChild(exitDiv);
+    updateMap(state.map);
+
+    const buttons = document.querySelectorAll('button');
+    buttons.forEach(button => {
+        if ((state.status === 'dead' || state.status === 'won') && button.id !== 'restart-btn') {
+            button.disabled = true;
+        } else {
+            button.disabled = false;
+        }
+    });
+}
+
+function updateMap(mapData) {
+    const mapContainer = document.getElementById('dungeon-map');
+    mapContainer.innerHTML = '';
+
+    if (!mapData) return;
+
+    const gridSize = 5;
+
+    for (let yAxis = 0; yAxis < gridSize; yAxis++) {
+        for (let xAxis = 0; xAxis < gridSize; xAxis++) {
+            const roomId = yAxis * gridSize + xAxis;
+            const roomData = mapData[roomId];
+
+            const cell = document.createElement('div');
+            cell.className = 'room-cell';
+
+            if (roomData) {
+                if (roomData.visited) {
+                    
+                    if (roomData.hasMonster) {
+                        cell.classList.add('room-monster');
+                        cell.textContent = 'M';
+                    } else if (roomData.hasItem) {
+                        cell.classList.add('room-item');
+                        cell.textContent = 'I';
+                    } else if (roomData.isExit) {
+                        cell.classList.add('room-exit');
+                        cell.textContent = 'E';
+                    } else {
+                        cell.classList.add('room-current');
+                        cell.textContent = 'P';
+                    }
+                } else {
+                    cell.textContent = '?';
+                }
+                
+
+            } else {
+                cell.textContent = '?';
+            }
+
+            mapContainer.appendChild(cell);
+        }
     }
 }
 
 async function sendAction(action, data = {}) {
-    console.log(action, data);
     try {
         const formData = new FormData();
         formData.append('action', action);

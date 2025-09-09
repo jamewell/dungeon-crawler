@@ -63,7 +63,7 @@ $gameState = $gameController->getGameState();
                 <button onclick="move('west')">West</button>
             </div>
             
-            <div class="combat-actions" id="combat-actions" style="display: none;">
+            <div class="combat-actions" id="combat-actions">
                 <button onclick="attack()">Attack</button>
             </div>
 
@@ -71,7 +71,7 @@ $gameState = $gameController->getGameState();
                 <button onclick="pickup()">Pick Up Item</button>
             </div>
             <div class="restart">
-                <button onclick="restartGame()">Restart Game</button>
+                <button id="restart-btn" onclick="restart()">Restart Game</button>
             </div>
         </div>
     </div>

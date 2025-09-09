@@ -134,7 +134,12 @@ class DungeonGenerator
             }
         }
 
-        $exitRoom = rand((int)($this->size * 0.7), $this->size - 1);
+        do {
+            $exitRoom = rand((int)($this->size * 0.7), $this->size - 1);
+        } while (
+            in_array($exitRoom, $monsterRooms) ||
+            in_array($exitRoom, $itemRooms)
+        );
         $this->rooms[$exitRoom]->setAsExit();
     }
 }
