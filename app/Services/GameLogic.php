@@ -44,7 +44,7 @@ class GameLogic
         $currentRoom = $this->getCurrentRoom();
         $exits = $currentRoom->getExits();
 
-        if (!in_array($directionEnum, $exits)) {
+        if (!array_key_exists($directionEnum->value, $exits)) {
             return ['success' => false, 'message' => 'You cannot move in that direction!'];
         }
 

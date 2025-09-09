@@ -18,7 +18,6 @@ class GameController
     private function initializeGame(): void
     {
         if (!$this->session->has('game')) {
-            $this->game = new GameLogic(new Player());
             $this->session->set('game', $this->game);
         } else {
             $this->game = $this->session->get('game');
@@ -27,24 +26,24 @@ class GameController
 
     /**
      * @param string $action
-     * @param string|null $direction
      * @return array<string, mixed>
      */
-    public function handleAction(string $action, ?string $direction = null): array
+    public function handleAction(string $action): array
     {
         $result = ['success' => false, 'message' => 'Invalid action.'];
 
         switch ($action) {
             case 'move':
+                $direction = $_POST['direction'] ?? null;
                 if ($direction) {
-                    $this->game->movePlayer($direction);
+                    $result = $this->game->movePlayer($direction);
                 }
                 break;
             case 'attack':
-                $this->game->attack();
+                $result = $this->game->attack();
                 break;
             case 'pickup':
-                $this->game->pickupItem();
+                $result = $this->game->pickupItem();
                 break;
             case 'restart':
                 $this->session->clear('game');
