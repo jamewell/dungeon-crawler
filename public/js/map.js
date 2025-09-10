@@ -1,5 +1,9 @@
 function renderMap(mapData, startRoomId = 0, currentRoomId = null) {
-    console.log('mapData', mapData);
+    console.log('=== RENDER MAP DEBUG ===');
+    console.log('mapData:', mapData);
+    console.log('startRoomId:', startRoomId);
+    console.log('currentRoomId:', currentRoomId);
+
     const mapContainer = document.getElementById('dungeon-map');
     if (!mapContainer) {
         console.error('Map Countainer not found');
@@ -13,8 +17,12 @@ function renderMap(mapData, startRoomId = 0, currentRoomId = null) {
         return;
     }
 
-    if (!mapData[startRoomId]) {
-        startRoomId = Object.keys(mapData).find(id => mapData[id] && mapData[id].visited) || '0';
+    const roomIds = Object.keys(mapData).map(id => parseInt(id));
+    console.log('Available room IDs:', roomIds);
+
+    if (!roomIds.includes(parseInt(startRoomId))) {
+        startRoomId = roomIds.find(id => mapData[id] && mapData[id].visited) || roomIds[0];
+        console.log('updated startRoomId to:', startRoomId);
     }
 
     const directions = {
@@ -26,29 +34,71 @@ function renderMap(mapData, startRoomId = 0, currentRoomId = null) {
 
     // Store room positions: roomId -> {x, y}
     const roomPositions = {};
-    const queue = [[startRoomId, 0, 0]];
-    roomPositions[startRoomId] = {x: 0, y: 0};
+    const visited = new Set();
+    const queue = [[parseInt(startRoomId), 0, 0]];
+    roomPositions[parseInt(startRoomId)] = {x: 0, y: 0};
+    visited.add(parseInt(startRoomId));
+
+    console.log('Starting BFS from room:', startRoomId);
 
     while (queue.length > 0) {
         const [roomId, x, y] = queue.shift();
         const room = mapData[roomId];
-        if (!room || !room.exits) continue;
 
-        for (const [dir, neighborId] of Object.entries(room.exits)) {
-            if (!(neighborId in roomPositions)) {
-                const [dx, dy] = directions[dir];
-                const newX = x + dx;
-                const newY = y + dy;
+        console.log(`Processing room ${roomId} at (${x}, ${y}):`, room);
+
+        if (!room || !room.exits) {
+            console.log(`Room ${roomId} has no exits, skipping`);
+            continue;
+        }
+
+        for (const [dir, neighborIdStr] of Object.entries(room.exits)) {
+            const neighborId = parseInt(neighborIdStr);
+
+            if (mapData[neighborId]) {
+            const [dx, dy] = directions[dir] || [0, 0];
+            const newX = x + dx;
+            const newY = y + dy;
+            
+            // Check if this neighbor already has a position
+            if (roomPositions[neighborId]) {
+                // Room already positioned, check if this is a better path
+                const existingPos = roomPositions[neighborId];
+                const distanceFromStart = Math.abs(newX) + Math.abs(newY);
+                const existingDistance = Math.abs(existingPos.x) + Math.abs(existingPos.y);
+                
+                // Keep the position that's closer to the start
+                if (distanceFromStart < existingDistance) {
+                    roomPositions[neighborId] = { x: newX, y: newY };
+                    console.log(`Repositioned room ${neighborId} to (${newX}, ${newY}) via ${dir}`);
+                }
+            } else {
+                // New room, assign position
                 roomPositions[neighborId] = { x: newX, y: newY };
+                console.log(`Added room ${neighborId} at (${newX}, ${newY}) via ${dir}`);
+            }
+            
+            if (!visited.has(neighborId)) {
+                visited.add(neighborId);
                 queue.push([neighborId, newX, newY]);
             }
         }
+        }
     }
+
+    console.log('Final room positions before cleanup:', roomPositions);
 
     // Normalize positions to avoid negative grid indexes
     const positions = Object.values(roomPositions);
+    if (positions.length === 0) {
+        console.error('No positions found');
+        return;
+    }
+
     const minX = Math.min(...positions.map(p => p.x));
     const minY = Math.min(...positions.map(p => p.y));
+
+    console.log('Min X:', minX, 'Min Y:', minY);
 
     for (const pos of positions) {
         pos.x -= minX;
@@ -71,6 +121,8 @@ function renderMap(mapData, startRoomId = 0, currentRoomId = null) {
             id: roomId
         };
     }
+
+    console.log('Final grid:', grid);
 
     // render grid
     for (let y = 0; y < grid.length; y++) {
@@ -132,7 +184,7 @@ function renderMap(mapData, startRoomId = 0, currentRoomId = null) {
 
         mapContainer.appendChild(row);
     }
-
+    console.log('=== END RENDER MAP DEBUG ===');
 }
 
 function checkForVisitedNeighbor(roomId, mapData) {
