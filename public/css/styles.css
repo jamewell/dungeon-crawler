@@ -1,0 +1,122 @@
+.game-container {
+    max-width: 800px;
+    margin: 0 auto;
+    padding: 20px;
+    font-family: 'Courier New', monospace;
+}
+
+.game-status {
+    background: #2c3e50;
+    color: white;
+    padding: 15px;
+    border-radius: 5px;
+    margin-bottom: 20px;
+}
+
+.game-content {
+    display: flex;
+    gap: 20px;
+    margin-bottom: 20px;
+}
+
+.room-info, .map-container {
+    flex: 1;
+    background: #ecf0f1;
+    padding: 15px;
+    border-radius: 5px;
+}
+
+.actions {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.movement, .combat-actions, .item-actions, .game-controls {
+    display: flex;
+    gap: 10px;
+}
+
+button {
+    padding: 10px 15px;
+    border: none;
+    border-radius: 3px;
+    background: #3498db;
+    color: white;
+    cursor: pointer;
+    font-family: 'Courier New', monospace;
+}
+
+button:hover {
+    background: #2980b9;
+}
+
+button:disabled {
+    background: #95a5a6;
+    cursor: not-allowed;
+}
+
+#dungeon-map {
+    display: grid;
+    grid-template-columns: repeat(5, 30px);
+    grid-template-rows: repeat(5, 30px);
+    gap: 2px;
+}
+
+.map-row {
+    display: flex;
+    height: 30px;
+}
+
+.room-cell {
+    width: 30px;
+    height: 30px;
+    border: 1px solid #333;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 12px;
+    font-family: monospace;
+    font-weight: bold;
+    cursor: help;
+}
+
+.room-visited {
+    background: #e0e0e0;
+    color: #666;
+}
+
+.room-current {
+    background: #4CAF50;
+    color: white;
+}
+
+.room-monster {
+    background: #f44336;
+    color: white;
+}
+
+.room-item {
+    background: #2196F3;
+    color: white;
+}
+
+.room-exit {
+    background: #FF9800;
+    color: white;
+}
+
+.room-unknown {
+    background-color: #9E9E9E;
+    color: white;
+}
+
+.room-hidden {
+    background-color: transparent;
+    border: none;
+}
+
+.room-empty {
+    background-color: transparent;
+    border: none;
+}
