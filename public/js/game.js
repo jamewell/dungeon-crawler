@@ -18,6 +18,11 @@ function updateGameState(state) {
     const roomContent = document.getElementById('room-content');
     roomContent.innerHTML = '';
 
+    const roomDescription = document.getElementById('room-description');
+    if (state.room && state.room.description) {
+        roomDescription.textContent = state.room.description;
+    }
+
     if (state.room) {
         if (state.room.hasMonster) {
             const monsterDiv = document.createElement('div');
@@ -47,9 +52,16 @@ function updateGameState(state) {
     }
 
     const combatActions = document.createElement('combat-actions');
-    combatActions.style.display = state.inCombat ? 'flex' : 'none';
+    if (combatActions) {
+        combatActions.style.display = state.inCombat ? 'flex' : 'none';
+    }
 
-    updateMap(state.map);
+    // updateMap(state.map);
+    if (state.map) {
+        const currentRoomId = state.currentRoomId;
+        console.log('Current room ID from backend:', currentRoomId);
+        renderMap(state.map, 0, currentRoomId);
+    }
 
     const buttons = document.querySelectorAll('button');
     buttons.forEach(button => {

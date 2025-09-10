@@ -153,6 +153,7 @@ class GameLogic
         return [
             'player' => $this->player->getStats(),
             'room' => $currentRoom->getState(),
+            'currentRoomId' => $this->player->getCurrentRoomId(),
             'inCombat' => $this->inCombat,
             'currentMonster' => $this->currentMonster?->getStats(),
             'status' => $this->status->value,

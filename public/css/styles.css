@@ -63,36 +63,60 @@ button:disabled {
     gap: 2px;
 }
 
+.map-row {
+    display: flex;
+    height: 30px;
+}
+
 .room-cell {
     width: 30px;
     height: 30px;
-    border: 1px solid #ccc;
+    border: 1px solid #333;
     display: flex;
     align-items: center;
     justify-content: center;
     font-size: 12px;
+    font-family: monospace;
+    font-weight: bold;
+    cursor: help;
 }
 
 .room-visited {
-    background: #27ae60;
+    background: #e0e0e0;
+    color: #666;
 }
 
 .room-current {
-    background: #e74c3c;
+    background: #4CAF50;
     color: white;
 }
 
 .room-monster {
-    background: #c0392b;
+    background: #f44336;
     color: white;
 }
 
 .room-item {
-    background: #f39c12;
+    background: #2196F3;
     color: white;
 }
 
 .room-exit {
-    background: #9b59b6;
+    background: #FF9800;
     color: white;
+}
+
+.room-unknown {
+    background-color: #9E9E9E;
+    color: white;
+}
+
+.room-hidden {
+    background-color: transparent;
+    border: none;
+}
+
+.room-empty {
+    background-color: transparent;
+    border: none;
 }

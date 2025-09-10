@@ -77,6 +77,7 @@ $gameState = $gameController->getGameState();
     </div>
 
     <script src="js/game.js"></script>
+    <script src="js/map.js"></script>
     <script>
         const initialGameState = <?php echo json_encode($gameState); ?>;
         updateGameState(initialGameState);
