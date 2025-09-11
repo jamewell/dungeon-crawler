@@ -7,6 +7,7 @@ use App\Enums\MovementDirection;
 use App\Models\Item;
 use App\Models\Monster;
 use App\Models\Room;
+use InvalidArgumentException;
 
 class DungeonGenerator
 {
@@ -16,8 +17,13 @@ class DungeonGenerator
     public function __construct(
         private array $rooms = [],
         private int $size = 10,
+        private float $exitRoomThreshold = 0.7,
+        private float $monsterRoomFraction = 0.33,
+        private float $itemRoomFraction = 0.25,
     ) {
-
+        if ($this->size < 2) {
+            throw new InvalidArgumentException("Dungeon size must be at least 2.");
+        }
     }
 
     /**
@@ -26,9 +32,11 @@ class DungeonGenerator
     public function generate(): array
     {
         $this->createRooms();
-        $this->connectRooms();
-        $this->populateRooms();
 
+        $this->connectMaze();
+        $this->placeMonsters();
+        $this->placeItems();
+        $this->placeExit();
         return $this->rooms;
     }
 
@@ -58,88 +66,137 @@ class DungeonGenerator
         }
     }
 
-    private function connectRooms(): void
+    /**
+    * Generate maze-like connectivity using randomized DFS.
+    * Ensures all rooms are reachable and creates a spanning tree (no cycles).
+    *
+    */
+    private function connectMaze(): void
     {
-        $directions = MovementDirection::getDirections();
+        $visited = array_fill(0, $this->size, false);
+        $stack = [0];
+        $visited[0] = true;
 
-        for ($i = 0; $i < $this->size - 1; $i++) {
-            $direction = MovementDirection::from($directions[array_rand($directions)]);
+        $direction = MovementDirection::getDirections();
 
-            $this->rooms[$i]->addExit($direction->value, $i + 1);
-            $this->rooms[$i + 1]->addExit($direction->opposite()->value, $i);
-        }
+        while (!empty($stack)) {
+            $current = end($stack);
+            $neighbours = array_values(
+                array_filter(
+                    range(0, $this->size - 1),
+                    fn ($id) => !$visited[$id] && $id !== $current && abs($id - $current) > 1
+                )
+            );
 
-        $this->addRandomConnections();
+            if (empty($neighbours)) {
+                array_pop($stack);
+                continue;
+            }
 
-    }
+            $next = $neighbours[random_int(0, count($neighbours) - 1)];
+            $visited[$next] = true;
+            $stack[] = $next;
 
-    private function addRandomConnections(): void
-    {
-        $maxExtraConnections = (int) ($this->size / 3);
-        $directions = MovementDirection::getDirections();
+            if (count($direction) > 0) {
+                $dir = MovementDirection::from($direction[random_int(0, count($direction) - 1)]);
 
-        for ($i = 0; $i < $maxExtraConnections; $i++) {
-            $room1 = rand(0, $this->size - 1);
-            $room2 = rand(0, $this->size - 1);
-
-            if ($room1 !== $room2 && abs($room1 - $room2) > 1) {
-                $direction = MovementDirection::from($directions[array_rand($directions)]);
-
-                $this->rooms[$room1]->addExit($direction->value, $room2);
-                $this->rooms[$room2]->addExit($direction->opposite()->value, $room1);
+                $this->rooms[$current]->addExit($dir->value, $next);
+                $this->rooms[$next]->addExit($dir->opposite()->value, $current);
             }
         }
+        
     }
 
-    private function populateRooms(): void
+    private function placeMonsters(): void
     {
-        $monsters = [
-            new Monster("Goblin", 30, 8, 2, 25),
-            new Monster("Orc", 50, 12, 4, 40),
-            new Monster("Skeleton", 25, 10, 3, 30),
-            new Monster("Spider", 20, 6, 1, 20),
-            new Monster("Dragon", 80, 18, 8, 100)
-        ];
+        $monsterCount = max(1, (int) floor($this->size * $this->monsterRoomFraction));
+
+        $candidateRooms = array_values(
+            array_filter(
+                $this->rooms,
+                fn (Room $room) => $room->getMonster() === null && !$room->isExit()
+            )
+        );
+        shuffle($candidateRooms);
+        $selectedRooms = array_slice(
+            $candidateRooms,
+            0,
+            min($monsterCount, count($candidateRooms))
+        );
+
+        $monsterNames = ["Goblin", "Orc", "Troll", "Skeleton", "Zombie", "Spider", "Bat", "Rat"];
+
+        foreach ($selectedRooms as $room) {
+            $name = $monsterNames[array_rand($monsterNames)];
+            $health = random_int(20, 50);
+            $attack = random_int(5, 15);
+            $defence = random_int(1, 5);
+            $value = random_int(10, 50);
+
+            $room->addMonster(new Monster($name, $health, $attack, $defence, $value));
+        }
+    }
+
+    private function placeItems(): void
+    {
+        $itemCount = max(1, (int) floor($this->size * $this->itemRoomFraction));
+
+        $candidateRooms = array_values(
+            array_filter(
+                $this->rooms,
+                fn (Room $room) => $room->getItem() === null && !$room->isExit()
+            )
+        );
+        shuffle($candidateRooms);
+        $selectedRooms = array_slice(
+            $candidateRooms,
+            0,
+            min($itemCount, count($candidateRooms))
+        );
 
         $items = [
             new Item("Health Potion", ItemType::POTION, 15, 20),
             new Item("Gold Coin", ItemType::TREASURE, 10),
-            new Item("Rusty Sword", ItemType::WEAPON, 25, 3),
-            new Item("Steel Sword", ItemType::WEAPON, 40, 5),
+            new Item("Rusty Sword", ItemType::WEAPON, 25, 4),
+            new Item("Steel Sword", ItemType::WEAPON, 40, 8),
             new Item("Leather Armor", ItemType::ARMOR, 30, 2),
             new Item("Chain Mail", ItemType::ARMOR, 50, 4),
             new Item("Magic Ring", ItemType::TREASURE, 75),
             new Item("Dragon Scale", ItemType::TREASURE, 100)
         ];
 
-        $monsterRooms = array_rand(array_flip(range(1, $this->size - 1)), (int) ($this->size / 3));
-        $itemRooms = array_rand(array_flip(range(1, $this->size - 1)), (int) ($this->size / 4));
-
-        if (!is_array($monsterRooms)) {
-            $monsterRooms = [$monsterRooms];
+        foreach ($selectedRooms as $room) {
+            $item = $items[array_rand($items)];
+            $room->addItem($item);
         }
-        if (!is_array($itemRooms)) {
-            $itemRooms = [$itemRooms];
-        }
+    }
 
-        foreach ($monsterRooms as $roomId) {
-            if (isset($this->rooms[$roomId]) && rand(0, 1) && null === $this->rooms[$roomId]->getMonster()) {
-                $this->rooms[$roomId]->addMonster($monsters[array_rand($monsters)]);
+    private function placeExit(): void
+    {
+        $start = (int) floor($this->size * $this->exitRoomThreshold);
+        $end = $this->size - 1;
+
+        $candidateRooms = [];
+
+        for ($i = $start; $i <= $end; $i++) {
+            if (isset($this->rooms[$i]) && !$this->rooms[$i]->isExit()) {
+                $candidateRooms[] = $this->rooms[$i];
             }
         }
 
-        foreach ($itemRooms as $roomId) {
-            if (isset($this->rooms[$roomId]) && rand(0, 1) && null === $this->rooms[$roomId]->getItem()) {
-                $this->rooms[$roomId]->addItem($items[array_rand($items)]);
-            }
-        }
-
-        do {
-            $exitRoom = rand((int)($this->size * 0.7), $this->size - 1);
-        } while (
-            in_array($exitRoom, $monsterRooms) ||
-            in_array($exitRoom, $itemRooms)
+        $freeRooms = array_filter(
+            $candidateRooms,
+            fn (Room $room) => $room->getMonster() === null && $room->getItem() === null
         );
-        $this->rooms[$exitRoom]->setAsExit();
+
+        if (!empty($freeRooms)) {
+            $exitRoom = $freeRooms[array_rand($freeRooms)];
+        } elseif (!empty($candidateRooms)) {
+            $exitRoom = $candidateRooms[array_rand($candidateRooms)];
+        } else {
+            $exitRoom = $this->rooms[array_rand($this->rooms)];
+        }
+
+        $exitRoom->setAsExit();
     }
 }

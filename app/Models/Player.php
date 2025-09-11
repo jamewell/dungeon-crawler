@@ -67,4 +67,9 @@ class Player extends Character
     {
         $this->defence += $amount;
     }
+
+    public function addToScore(int $amount): void
+    {
+        $this->score += $amount;
+    }
 }

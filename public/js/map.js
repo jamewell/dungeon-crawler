@@ -33,7 +33,7 @@ function renderMap(mapData, startRoomId = 0, currentRoomId = null) {
     };
 
     // Store room positions: roomId -> {x, y}
-    const roomPositions = {};
+    let roomPositions = {};
     const visited = new Set();
     const queue = [[parseInt(startRoomId), 0, 0]];
     roomPositions[parseInt(startRoomId)] = {x: 0, y: 0};
@@ -56,35 +56,37 @@ function renderMap(mapData, startRoomId = 0, currentRoomId = null) {
             const neighborId = parseInt(neighborIdStr);
 
             if (mapData[neighborId]) {
-            const [dx, dy] = directions[dir] || [0, 0];
-            const newX = x + dx;
-            const newY = y + dy;
-            
-            // Check if this neighbor already has a position
-            if (roomPositions[neighborId]) {
-                // Room already positioned, check if this is a better path
-                const existingPos = roomPositions[neighborId];
-                const distanceFromStart = Math.abs(newX) + Math.abs(newY);
-                const existingDistance = Math.abs(existingPos.x) + Math.abs(existingPos.y);
+                const [dx, dy] = directions[dir] || [0, 0];
+                const newX = x + dx;
+                const newY = y + dy;
                 
-                // Keep the position that's closer to the start
-                if (distanceFromStart < existingDistance) {
+                // Check if this neighbor already has a position
+                if (roomPositions[neighborId]) {
+                    // Room already positioned, check if this is a better path
+                    const existingPos = roomPositions[neighborId];
+                    const distanceFromStart = Math.abs(newX) + Math.abs(newY);
+                    const existingDistance = Math.abs(existingPos.x) + Math.abs(existingPos.y);
+                    
+                    // Keep the position that's closer to the start
+                    if (distanceFromStart < existingDistance) {
+                        roomPositions[neighborId] = { x: newX, y: newY };
+                        console.log(`Repositioned room ${neighborId} to (${newX}, ${newY}) via ${dir}`);
+                    }
+                } else {
+                    // New room, assign position
                     roomPositions[neighborId] = { x: newX, y: newY };
-                    console.log(`Repositioned room ${neighborId} to (${newX}, ${newY}) via ${dir}`);
+                    console.log(`Added room ${neighborId} at (${newX}, ${newY}) via ${dir}`);
                 }
-            } else {
-                // New room, assign position
-                roomPositions[neighborId] = { x: newX, y: newY };
-                console.log(`Added room ${neighborId} at (${newX}, ${newY}) via ${dir}`);
+                
+                if (!visited.has(neighborId)) {
+                    visited.add(neighborId);
+                    queue.push([neighborId, newX, newY]);
+                }
             }
-            
-            if (!visited.has(neighborId)) {
-                visited.add(neighborId);
-                queue.push([neighborId, newX, newY]);
-            }
-        }
         }
     }
+
+    roomPositions = resolveDuplicatePositions(roomPositions);
 
     console.log('Final room positions before cleanup:', roomPositions);
 
@@ -200,4 +202,32 @@ function checkForVisitedNeighbor(roomId, mapData) {
     }
 
     return false;
+}
+
+function resolveDuplicatePositions(roomPositions) {
+    let hasDuplicates = true;
+    while (hasDuplicates) {
+        hasDuplicates = false;
+        const positionCount = {};
+        for (const [roomId, pos] of Object.entries(roomPositions)) {
+            const posKey = `${pos.x},${pos.y}`;
+            if (!positionCount[posKey]) {
+                positionCount[posKey] = [];
+            }
+            positionCount[posKey].push(roomId);
+        }
+
+        for (const [posKey, roomIds] of Object.entries(positionCount)) {
+            if (roomIds.length > 1) {
+                hasDuplicates = true;
+                // Move all but the first room down by 1 in y
+                for (let i = 1; i < roomIds.length; i++) {
+                    const roomId = roomIds[i];
+                    const originalPos = roomPositions[roomId];
+                    roomPositions[roomId] = { x: originalPos.x, y: originalPos.y + 1 };
+                }
+            }
+        }
+    }
+    return roomPositions;
 }

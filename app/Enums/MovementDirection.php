@@ -20,7 +20,7 @@ enum MovementDirection: string
     }
 
     /**
-     * @return array<string>
+     * @return array<int, string>
      */
     public static function getDirections(): array
     {

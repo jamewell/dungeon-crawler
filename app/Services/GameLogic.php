@@ -16,12 +16,13 @@ class GameLogic
      */
     public function __construct(
         private Player $player,
+        private int $dungeonSize = 15,
         private array $dungeon = [],
         private bool $inCombat = false,
         private ?Monster $currentMonster = null,
         private GameStatus $status = GameStatus::EXPLORING,
     ) {
-        $generator = new DungeonGenerator(size:15);
+        $generator = new DungeonGenerator(size: $this->dungeonSize);
         $this->dungeon = $generator->generate();
 
         $this->getCurrentRoom()->markVisited();
@@ -86,6 +87,7 @@ class GameLogic
 
         if (!$this->currentMonster->isAlive()) {
             $xpGained = $this->currentMonster->getXpValue();
+            $this->player->addToScore($xpGained);
             $this->getCurrentRoom()->removeMonster();
             $this->inCombat = false;
             $this->currentMonster = null;
